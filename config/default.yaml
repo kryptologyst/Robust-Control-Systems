@@ -1,0 +1,73 @@
+# Default configuration for robust control systems
+
+# System configuration
+system:
+  type: "mass_spring_damper"  # or "two_link_arm"
+  mass: 1.0
+  spring: 2.0
+  damping: 0.5
+  dt: 0.01
+
+# Controller configuration
+controller:
+  type: "h_infinity"  # "h_infinity", "robust_pid", "disturbance_observer", "mu_synthesis"
+  gamma: 1.0  # H∞ performance level
+  Q: [[1.0, 0.0], [0.0, 1.0]]  # State weighting matrix
+  R: [[1.0]]  # Control weighting matrix
+  W1: [[1.0]]  # Input weighting matrix
+  W2: [[1.0, 0.0], [0.0, 1.0]]  # Output weighting matrix
+
+# PID controller parameters (if using robust_pid)
+pid:
+  kp: 1.0
+  ki: 0.1
+  kd: 0.01
+  adaptive: true
+
+# Disturbance observer parameters (if using disturbance_observer)
+observer:
+  observer_gain: 10.0
+  disturbance_model_order: 1
+
+# Simulation configuration
+simulation:
+  t_final: 10.0
+  dt: 0.01
+  add_noise: true
+  noise_level: 0.01
+  add_disturbance: true
+  disturbance_type: "step"  # "step", "sinusoid", "random"
+  disturbance_magnitude: 0.5
+  disturbance_time: 5.0
+  reference_type: "step"  # "step", "sinusoid", "ramp"
+  reference_value: 1.0
+
+# Safety limits
+safety:
+  max_velocity: 5.0
+  max_control: 10.0
+  emergency_stop_threshold: 100.0
+
+# Evaluation configuration
+evaluation:
+  test_scenarios: ["nominal", "disturbance", "noise", "uncertainty"]
+  metrics:
+    - "rmse"
+    - "settling_time"
+    - "control_effort"
+    - "stability_margin"
+    - "disturbance_rejection"
+
+# Visualization settings
+visualization:
+  save_plots: true
+  plot_format: "png"
+  dpi: 300
+  figure_size: [12, 8]
+
+# Logging configuration
+logging:
+  level: "INFO"
+  file: "robust_control.log"
+  console: true
+  metrics: true

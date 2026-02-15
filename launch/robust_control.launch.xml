@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- Robust Control Systems ROS 2 Launch File -->
+  
+  <!-- Arguments -->
+  <arg name="system_type" default="mass_spring_damper" doc="System type to control"/>
+  <arg name="controller_type" default="h_infinity" doc="Controller type to use"/>
+  <arg name="simulation_mode" default="true" doc="Run in simulation mode"/>
+  <arg name="use_rviz" default="true" doc="Launch RViz for visualization"/>
+  
+  <!-- Robust Control Node -->
+  <node pkg="robust_control_systems" exec="robust_control_node" name="robust_control_node" output="screen">
+    <param name="system_type" value="$(var system_type)"/>
+    <param name="controller_type" value="$(var controller_type)"/>
+    <param name="simulation_mode" value="$(var simulation_mode)"/>
+  </node>
+  
+  <!-- RViz for visualization -->
+  <node pkg="rviz2" exec="rviz2" name="rviz2" output="screen" if="$(var use_rviz)">
+    <param name="config_file" value="$(find robust_control_systems)/config/robust_control.rviz"/>
+  </node>
+  
+  <!-- Static transform publisher for coordinate frames -->
+  <node pkg="tf2_ros" exec="static_transform_publisher" name="base_to_control_frame" 
+        args="0 0 0 0 0 0 base_link control_frame"/>
+  
+  <!-- Optional: Launch simulation environment -->
+  <include file="$(find robust_control_systems)/launch/simulation.launch.xml" if="$(var simulation_mode)"/>
+  
+</launch>
